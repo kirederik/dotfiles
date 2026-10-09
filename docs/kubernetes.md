@@ -72,4 +72,10 @@ Starship re-reads its config on every prompt render, so changes here need no she
 ## Notes
 
 - `~/.kube/config` is **not** managed by chezmoi — it's machine-specific. Regenerate with the cloud provider CLI (`gcloud container clusters get-credentials`, `aws eks update-kubeconfig`, etc.)
+- **EKS via AWS SSO, not `aws login`.** `aws login` rides on a console session, so it expires about once a day. Identity Center refreshes for as long as its own session lasts:
+  1. `aws configure sso`: start URL and region are under IAM Identity Center → Settings; name the session and the profile the same.
+  2. Point each EKS user at that profile: `kubectl config set-credentials <user> --exec-env=AWS_PROFILE=<profile>`.
+  3. Daily: `aws sso login --sso-session <session>`.
+
+  "No AWS accounts are available to you" means the Identity Center user has no account assigned yet (an admin assigns one under AWS accounts).
 - k9s locks Zellij automatically (TUI autolock wrapper in `.zshrc`)

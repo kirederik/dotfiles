@@ -36,17 +36,6 @@
         ],
         "matcher": "*"
       }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "command": "osascript -e 'display notification \"Task complete\" with title \"Claude Code\"'",
-            "type": "command"
-          }
-        ],
-        "matcher": ""
-      }
     ]
   },
   "inputNeededNotifEnabled": true,

@@ -104,6 +104,8 @@ defaults write org.p0deje.Maccy launchOnLogin -bool true
 echo "==> Starting Atuin daemon..."
 launchctl bootstrap gui/"$(id -u)" \
   "$HOME/Library/LaunchAgents/sh.atuin.atuin.plist" 2>/dev/null || true
+launchctl bootstrap gui/"$(id -u)" \
+  "$HOME/Library/LaunchAgents/local.brewup-reminder.plist" 2>/dev/null || true
 
 echo ""
 echo "==> Done! Open a new terminal to get started."

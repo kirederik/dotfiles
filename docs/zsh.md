@@ -73,6 +73,10 @@ Originals accessible as `gcat`, `gls`, `ggrep`, `gsed`.
 | `brewup` | `brew bundle install` + `brew bundle cleanup --force` — syncs installed packages to Brewfile |
 | `brewadd <name>` | Auto-detect formula vs cask, append it to the Brewfile, and install it |
 
+A LaunchAgent (`~/Library/LaunchAgents/local.brewup-reminder.plist`) shows a macOS notification every Monday at 10:00 asking you to run `brewup`. It only reminds; it can't run `brewup` itself because karabiner-elements, zoom, elgato-stream-deck and logi-options+ install through Apple `.pkg` installers that ask for your sudo password.
+
+Third-party taps (hashicorp, fluxcd, minio, ezracerpac) must be trusted or Homebrew refuses to load their formulae. The trust list lives in `~/.homebrew/trust.json`, managed by chezmoi from `private_dot_homebrew/private_trust.json`. After `brew trust --tap <tap>`, run `chezmoi re-add ~/.homebrew/trust.json`.
+
 ### Maintenance
 
 | Command | Updates |

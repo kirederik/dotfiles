@@ -48,7 +48,7 @@ brew 'libpq' # Postgres client (psql) — keg-only; for Supabase/Postgres DDL
 brew 'gh'
 
 # ─── Cloudflare ───────────────────────────────────────────────────────────────
-brew 'cloudflare-wrangler'
+brew 'wrangler'
 
 # ─── Terminal multiplexers ────────────────────────────────────────────────────
 brew 'zellij'         # primary multiplexer (floating panes, layout files)
@@ -104,7 +104,7 @@ brew 'goku'                # write Karabiner config in readable EDN, compiles to
 
 # ─── Casks ────────────────────────────────────────────────────────────────────
 cask 'ghostty'         # primary terminal (fast, native, config-file driven)
-cask 'cursor'          # AI IDE — daily driver
+cask 'grok-build-app'  # Cursor (renamed upstream) — AI IDE — daily driver
 cask 'claude'          # Claude desktop app
 cask 'chatgpt'         # ChatGPT desktop app
 cask 'zen'             # Arc replacement (Firefox-based, open source)

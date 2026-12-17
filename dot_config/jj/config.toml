@@ -13,7 +13,7 @@ program = "delta"
 [aliases]
 tug  = ["git", "fetch"]
 sync = ["git", "push", "--all"]
-push = ["git", "push"]
+push = ["util", "exec", "--", "jj-push"]  # lints commit titles with commitlint first; see ~/.local/bin/jj-push
 l    = ["log", "--limit", "10"]
 ll   = ["log"]
 d    = ["diff"]

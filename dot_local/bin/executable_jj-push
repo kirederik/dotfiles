@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# jj-push: lint the commit titles `jj git push` would publish, as the repo's CI does, then push.
+# Usage: jj push [jj git push options]   (alias in ~/.config/jj/config.toml)
+# Skip the lint with JJ_PUSH_NO_LINT=1.
+set -euo pipefail
+
+if [[ "${JJ_PUSH_NO_LINT:-}" == 1 ]]; then
+  exec jj git push "$@"
+fi
+
+commitlint=$(command -v commitlint || echo "$HOME/.bun/bin/commitlint")
+if [[ ! -x "$commitlint" ]]; then
+  echo "jj push: commitlint not found; run ~/.dotfiles/bun-tools.sh, or push with JJ_PUSH_NO_LINT=1" >&2
+  exit 1
+fi
+
+# The revisions being pushed: every --bookmark/-b, --change/-c and --revisions/-r, else what jj pushes by default.
+targets=()
+args=("$@")
+for ((i = 0; i < ${#args[@]}; i++)); do
+  case "${args[i]}" in
+    -b | --bookmark | -c | --change | -r | --revisions) targets+=("${args[i + 1]:-}") ;;
+    --bookmark=* | --change=* | --revisions=*) targets+=("${args[i]#*=}") ;;
+  esac
+done
+if ((${#targets[@]} == 0)); then
+  targets=("@")
+fi
+revset="trunk()..($(IFS='|'; echo "${targets[*]}"))"
+
+# Lint with the repo's own config, or commitlint's conventional preset as wagoid/commitlint-github-action
+# does when there is none; never with a config in $HOME. The config is copied next to the linked packages, as
+# commitlint resolves presets from the config file's folder.
+root=$(jj root)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/node_modules"
+ln -s "$(dirname "$(dirname "$(readlink -f "$commitlint")")")" "$tmp/node_modules/@commitlint"
+shopt -s nullglob
+own=("$root"/commitlint.config.* "$root"/.commitlintrc*)
+shopt -u nullglob
+if ((${#own[@]} > 0)); then
+  config="$tmp/$(basename "${own[0]}")"
+  cp "${own[0]}" "$config"
+else
+  config="$tmp/commitlint.config.json"
+  echo '{"extends":["@commitlint/config-conventional"]}' >"$config"
+fi
+
+failed=0
+while IFS= read -r -d '' entry; do
+  id=${entry%%$'\n'*}
+  message=${entry#*$'\n'}
+  [[ -z "${message//[[:space:]]/}" ]] && continue
+  if ! out=$(printf '%s' "$message" | "$commitlint" --cwd "$tmp" --config "$config" 2>&1); then
+    echo "jj push: commit $id fails commitlint:" >&2
+    echo "$out" >&2
+    failed=1
+  fi
+done < <(jj log --no-graph -r "$revset" -T 'commit_id.short() ++ "\n" ++ description ++ "\0"')
+
+if ((failed)); then
+  echo "jj push: nothing pushed. Fix the titles with jj describe, or push with JJ_PUSH_NO_LINT=1" >&2
+  exit 1
+fi
+exec jj git push "$@"
